@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batalha Elemental</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #1f1c2c, #928dab);
+    color: #fff;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 20px 0;
+    font-size: 3em;
+    color: #ffd700;
+    text-shadow: 2px 2px #000;
+  }
+
+  #score {
+    font-size: 1.5em;
+    margin: 10px 0;
+  }
+
+  #log {
+    min-height: 120px;
+    margin: 20px auto;
+    width: 80%;
+    background: rgba(0,0,0,0.4);
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+    font-size: 1.1em;
+    line-height: 1.5em;
+  }
+
+  #player-cards {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 30px;
+  }
+
+  .card {
+    width: 120px;
+    height: 160px;
+    margin: 15px;
+    border-radius: 15px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 15px;
+    color: white;
+    font-weight: 600;
+    text-shadow: 1px 1px #000;
+    transition: transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+    background: linear-gradient(145deg, #555, #333);
+  }
+
+  .card:hover {
+    transform: translateY(-10px) scale(1.1);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+  }
+
+  /* Elementos coloridos */
+  .Fogo { background: linear-gradient(145deg, #ff6b6b, #ff0000); }
+  .Agua { background: linear-gradient(145deg, #4da6ff, #0066ff); }
+  .Terra { background: linear-gradient(145deg, #66ff66, #009900); }
+  .Ar { background: linear-gradient(145deg, #cccccc, #808080); }
+
+  button {
+    background: #ffd700;
+    border: none;
+    padding: 12px 25px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1em;
+    margin-top: 20px;
+    transition: 0.2s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  }
+
+  button:hover {
+    background: orange;
+    transform: translateY(-3px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.6);
+  }
+
+  /* Animação de vitória */
+  #log.win {
+    animation: pulse 1s infinite alternate;
+  }
+
+  @keyframes pulse {
+    0% { color: #ffd700; text-shadow: 2px 2px #000; }
+    100% { color: #ff4500; text-shadow: 4px 4px #000; }
+  }
+</style>
+</head>
+<body>
+
+<h1>🔥 BATALHA ELEMENTAL 🌊</h1>
+<div id="score">Você: 0 | Computador: 0</div>
+<div id="log">Escolha uma carta para jogar!</div>
+<div id="player-cards"></div>
+<button onclick="resetGame()">Reiniciar Jogo</button>
+
+<script>
+const elementos = ["Fogo", "Agua", "Terra", "Ar"];
+let playerScore = 0;
+let computerScore = 0;
+
+function gerarCarta() {
+  const elemento = elementos[Math.floor(Math.random() * elementos.length)];
+  const poder = Math.floor(Math.random() * 10) + 1;
+  return { elemento, poder };
+}
+
+function vantagem(e1, e2) {
+  const regras = {
+    "Fogo": "Terra",
+    "Agua": "Fogo",
+    "Terra": "Ar",
+    "Ar": "Agua"
+  };
+  if (regras[e1] === e2) return 1;
+  if (regras[e2] === e1) return -1;
+  return 0;
+}
+
+function criarDeck() {
+  const container = document.getElementById("player-cards");
+  container.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const carta = gerarCarta();
+    const div = document.createElement("div");
+    div.classList.add("card", carta.elemento);
+    div.innerHTML = `<strong>${carta.elemento}</strong><br>⚡ ${carta.poder}`;
+    div.onclick = () => jogarRodada(carta);
+    container.appendChild(div);
+  }
+}
+
+function jogarRodada(playerCard) {
+  const computerCard = gerarCarta();
+  let resultado = "";
+  const v = vantagem(playerCard.elemento, computerCard.elemento);
+
+  if (v === 1) {
+    playerScore++;
+    resultado = `Você venceu! ${playerCard.elemento} domina ${computerCard.elemento}`;
+  } else if (v === -1) {
+    computerScore++;
+    resultado = `Você perdeu! ${computerCard.elemento} domina ${playerCard.elemento}`;
+  } else {
+    if (playerCard.poder > computerCard.poder) {
+      playerScore++;
+      resultado = `Você venceu! ${playerCard.poder} > ${computerCard.poder}`;
+    } else if (playerCard.poder < computerCard.poder) {
+      computerScore++;
+      resultado = `Você perdeu! ${computerCard.poder} > ${playerCard.poder}`;
+    } else {
+      resultado = `Empate! Ambas as cartas têm ${playerCard.poder} de poder.`;
+    }
+  }
+
+  const log = document.getElementById("log");
+  log.innerHTML =
+    `🧙 Sua carta: ${playerCard.elemento} (${playerCard.poder})<br>` +
+    `🤖 Computador: ${computerCard.elemento} (${computerCard.poder})<br><br>` +
+    resultado;
+
+  document.getElementById("score").innerText = `Você: ${playerScore} | Computador: ${computerScore}`;
+
+  if (playerScore === 3 || computerScore === 3) {
+    log.innerHTML += `<br><br><strong>${
+      playerScore === 3 ? "🎉 Você venceu a partida!" : "💀 O computador venceu!"
+    }</strong>`;
+    log.classList.add("win");
+    document.getElementById("player-cards").innerHTML = "";
+  } else {
+    criarDeck();
+    log.classList.remove("win");
+  }
+}
+
+function resetGame() {
+  playerScore = 0;
+  computerScore = 0;
+  document.getElementById("score").innerText = "Você: 0 | Computador: 0";
+  const log = document.getElementById("log");
+  log.innerText = "Escolha uma carta para jogar!";
+  log.classList.remove("win");
+  criarDeck();
+}
+
+criarDeck();
+</script>
+
+</body>
+</html>
+
+
+
